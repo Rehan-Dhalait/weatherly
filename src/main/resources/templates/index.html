@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Weatherly</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+          rel="stylesheet">
+</head>
+
+<body th:class="${weather != null ? weather.main.toLowerCase() : 'default'}">
+
+<div class="overlay"></div>
+
+<div class="app">
+
+    <h1>🌦 Weatherly</h1>
+
+    <!-- Search Box -->
+    <form action="/weather" method="get" class="search-box">
+
+        <input
+                type="text"
+                name="city"
+                placeholder="Search City..."
+                required>
+
+        <button type="submit">
+            Search
+        </button>
+
+
+    </form>
+
+    <button type="button" onclick="getLocation()">
+            📍 Use My Location
+    </button>
+
+
+    <div th:if="${error}" class="error-message">
+
+    <p th:text="${error}"></p>
+
+    </div>
+
+    <!-- Weather -->
+    <div class="weather-box" th:if="${weather != null}">
+
+        <h2 th:text="${weather.city}"></h2>
+
+        <div id="clock"></div>
+
+        <img
+                th:src="'https://openweathermap.org/img/wn/' + ${weather.icon} + '@4x.png'"
+                alt="Weather Icon">
+
+        <h1 class="temp">
+            <span th:text="${weather.temperature}"></span>°C
+        </h1>
+
+        <h3 th:text="${weather.description}"></h3>
+
+        <!-- Weather Cards -->
+        <div class="cards">
+
+            <div class="card">
+                <h4>🌡 Feels Like</h4>
+                <p>
+                    <span th:text="${weather.feelsLike}"></span>°C
+                </p>
+            </div>
+
+            <div class="card">
+                <h4>💧 Humidity</h4>
+                <p>
+                    <span th:text="${weather.humidity}"></span>%
+                </p>
+            </div>
+
+            <div class="card">
+                <h4>🌬 Wind</h4>
+                <p>
+                    <span th:text="${weather.windSpeed}"></span> m/s
+                </p>
+            </div>
+
+            <div class="card">
+                <h4>🌍 Pressure</h4>
+                <p>
+                    <span th:text="${weather.pressure}"></span> hPa
+                </p>
+            </div>
+
+            <div class="card">
+                <h4>👁 Visibility</h4>
+                <p>
+                    <span th:text="${weather.visibility}"></span> km
+                </p>
+            </div>
+
+
+          <div class="card">
+             <h4>🌅 Sunrise</h4>
+            <p th:text="${weather.sunriseFormatted}"></p>
+        </div>
+
+        <div class="card">
+             <h4>🌇 Sunset</h4>
+            <p th:text="${weather.sunsetFormatted}"></p>
+        </div>  
+        </div>
+
+    </div>
+
+    <!-- Forecast -->
+    <div class="forecast" th:if="${forecast != null}">
+
+        <h2>5 Hour Forecast</h2>
+
+        <div class="forecast-container">
+
+            <div class="forecast-card"
+                 th:each="item : ${forecast}">
+
+                <p th:utext="${item.date}"></p>
+
+                <img
+                        th:src="'https://openweathermap.org/img/wn/' + ${item.icon} + '@2x.png'"
+                        alt="Forecast Icon">
+
+                <h3>
+                    <span th:text="${item.temperature}"></span>°C
+                </h3>
+
+                <p th:text="${item.description}"></p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+<footer class="footer">
+    <h3>🌦 Weatherly</h3>
+
+    <p>Real-Time Weather Application</p>
+
+    <p>
+        Built with Spring Boot • Java  • OpenWeatherMap API
+    </p>
+
+    <p>© 2026 Rehan Riyaj Dhalait</p>
+</footer>
+
+</div>
+
+<script>
+
+function updateClock(){
+
+    const now = new Date();
+
+    const options = {
+        weekday:"long",
+        day:"numeric",
+        month:"long"
+    };
+
+    const date = now.toLocaleDateString("en-IN",options);
+
+    const time = now.toLocaleTimeString("en-IN",{
+        hour:"2-digit",
+        minute:"2-digit"
+    });
+
+    const clock = document.getElementById("clock");
+
+    if(clock){
+        clock.innerHTML = date + "<br>" + time;
+    }
+
+}
+
+updateClock();
+
+setInterval(updateClock,1000);
+
+</script>
+
+<script>
+
+function getLocation(){
+
+    if(navigator.geolocation){
+
+        navigator.geolocation.getCurrentPosition(showPosition);
+
+    }else{
+
+        alert("Geolocation is not supported.");
+
+    }
+
+}
+
+function showPosition(position){
+
+    const lat = position.coords.latitude;
+    const lon = position.coords.longitude;
+
+    window.location.href =
+    "/weather/location?lat=" + lat + "&lon=" + lon;
+
+}
+
+</script>
+
+
+</body>
+
+</html>
